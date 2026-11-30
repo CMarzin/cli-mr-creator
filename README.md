@@ -6,15 +6,15 @@ The trigger for this package is because, I wanted to know the time I took to cre
 
 ## Before the creation of my script
 
-| Seconds | Merges requests | By week | Calcul      | Result                                |
-| ------- | --------------- | --------| ----------- | --------------------------------------|
-| 60      |  10             | 5       | 60 * 10 * 5 | 3000 secondes or 50 minutes by month  |
+| Seconds | Merges requests | By week | Calcul      | Result                               |
+| ------- | --------------- | ------- | ----------- | ------------------------------------ |
+| 60      | 10              | 5       | 60 * 10 * 5 | 3000 secondes or 50 minutes by month |
 
 ## After the creation of my script
 
-| Seconds | Merges requests | By week | Calcul      | Result                             |
-| ------- | --------------- | --------| ----------- | -----------------------------------|
-| 20      |  10             | 5       | 20 * 10 * 5 | 1000 secondes or 16min40 by month  |
+| Seconds | Merges requests | By week | Calcul      | Result                            |
+| ------- | --------------- | ------- | ----------- | --------------------------------- |
+| 20      | 10              | 5       | 20 * 10 * 5 | 1000 secondes or 16min40 by month |
 
 **DISCLAIMER** This script is mainly for my use case, you are free to open a PR or fork the project to adapt the code for you.
 
@@ -22,7 +22,7 @@ Enjoy !
 
 ![Gif demo of the script for creating a merge request from your CLI](./cli-mr-creator.gif)
 
-## Node version used 20.17.0
+## Node version used 24.22.3 (pinned in `package.json` via `engines.node` and `packageManager: pnpm@11.22.0`)
 
 ## Config
 
