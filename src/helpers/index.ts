@@ -1,6 +1,3 @@
-/* @ts-expect-error nodegit is not typed */
-import nodegit from 'nodegit'
-
 import { exec } from 'child_process'
 import util from 'util'
 
@@ -107,10 +104,10 @@ async function getCurrentBranchName() {
  */
 async function getRemoteUrl(gitPath: string, remoteName: string) {
   try {
-    let repository = await nodegit.Repository.open(gitPath)
-    let remoteObject = await repository.getRemote(remoteName)
-    let remoteUrl = await remoteObject.url()
-    return remoteUrl
+    const { stdout } = await execProcess(
+      `git --git-dir="${gitPath}" remote get-url ${remoteName}`,
+    )
+    return stdout.trim()
   } catch (error) {
     console.log(error)
   }
@@ -136,21 +133,37 @@ async function getScopedApiUrl() {
 
   const remoteUrl = await getRemoteUrl(gitPath, remoteName)
 
+  if (!remoteUrl) {
+    throw new Error(`Unable to read the "${remoteName}" remote url`)
+  }
+
   const regex = /[^:]+:(?:[^\/]+\/)?([^\.]+)\.git/
 
-  let currentProjectName = remoteUrl.match(regex)[1]
+  let currentProjectName = remoteUrl.match(regex)?.[1]
+
+  if (!currentProjectName) {
+    throw new Error(`Unable to parse the project name from ${remoteUrl}`)
+  }
 
   if (currentProjectName.includes('/')) {
     currentProjectName = currentProjectName.replace('/', URISlash)
   }
 
   const regexOrg = /(?<=\:)(.*?)(?=\/)/
-  const org = remoteUrl.match(regexOrg)
+  const org = remoteUrl.match(regexOrg)?.[0]
+
+  if (!org) {
+    throw new Error(`Unable to parse the organisation from ${remoteUrl}`)
+  }
 
   const regexApiUrl = /(?<=\@)(.*?)(?=\:)/
-  const remoteUrlApi = remoteUrl.match(regexApiUrl)[0]
+  const remoteUrlApi = remoteUrl.match(regexApiUrl)?.[0]
 
-  const scopedApiUrl = `${org[0]}${URISlash}${currentProjectName}`
+  if (!remoteUrlApi) {
+    throw new Error(`Unable to parse the host from ${remoteUrl}`)
+  }
+
+  const scopedApiUrl = `${org}${URISlash}${currentProjectName}`
 
   return {
     remoteUrlApi,
