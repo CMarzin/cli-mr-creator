@@ -31,6 +31,7 @@
     "cli-mr-creator": "cli-mr-creator",
     "dev": "NODE_ENV=dev tsx src/cli.ts",
     "build": "tsc && npm run format",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "check-format": "prettier --check .",
     "test": "vitest run",
