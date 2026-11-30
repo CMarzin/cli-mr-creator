@@ -7,6 +7,7 @@ import {
   getItemsOptions,
   isEnvVarSet,
 } from './helpers/index.js'
+import { toQueryString } from './merge-request-payload.js'
 async function getProjectId() {
   const { scopedApiUrl } = await getScopedApiUrl()
   const projectId = await client(`projects/${scopedApiUrl}`, {
@@ -26,35 +27,14 @@ function getMergeRequestUrl(id) {
 function getLabelUrl(id) {
   return `projects/${id}/labels`
 }
-function buildMergeRequestParams({
-  sourceBranch,
-  targetBranch,
-  title,
-  description,
-  removeSourceBranch,
-  squash,
-  assigneeId,
-  reviewersId,
-  labels,
-}) {
-  let mergeRequestUrl = ''
-  mergeRequestUrl += `source_branch=${sourceBranch}`
-  mergeRequestUrl += `&target_branch=${targetBranch}`
-  mergeRequestUrl += `&title=${title}`
-  mergeRequestUrl += `&description=${description}`
-  mergeRequestUrl += `&remove_source_branch=${removeSourceBranch}`
-  mergeRequestUrl += `&squash=${squash}`
-  mergeRequestUrl += `&assignee_id=${assigneeId}`
-  mergeRequestUrl += `&reviewer_ids=${reviewersId}`
-  mergeRequestUrl += `&labels=${labels}`
-  return mergeRequestUrl
-}
 async function postMergeRequest(id, data) {
   try {
-    const params = buildMergeRequestParams(data)
-    const mr = await client(`${getMergeRequestUrl(id)}?${params}`, {
-      method: 'post',
-    })
+    const mr = await client(
+      `${getMergeRequestUrl(id)}?${toQueryString(data)}`,
+      {
+        method: 'post',
+      },
+    )
     return mr
   } catch (error) {
     console.log('createMergeRequest error', error)
@@ -100,6 +80,5 @@ export {
   getLabelUrl,
   postMergeRequest,
   getMembers,
-  buildMergeRequestParams,
 }
 //# sourceMappingURL=api.js.map
